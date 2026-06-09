@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Safo — Dental Clinic</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,300;9..144,400;9..144,500&family=Manrope:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root{
+            --ink:#2b4350;
+            --ink-deep:#1d3441;
+            --slate:#3d5a68;
+            --mist:#6b8694;
+            --pale:#eaf0f2;
+            --pale-2:#f5f8f9;
+            --cream:#ffffff;
+            --accent:#5b9aa8;
+            --accent-soft:#a8cdd4;
+            --gold:#c9a96a;
+            --line:rgba(43,67,80,.12);
+        }
+        *{margin:0;padding:0;box-sizing:border-box}
+        html{scroll-behavior:smooth}
+        body{font-family:'Manrope',sans-serif;background:var(--cream);color:var(--ink);line-height:1.65;-webkit-font-smoothing:antialiased}
+        ::selection{background:var(--accent-soft);color:var(--ink-deep)}
+        h1,h2,h3{font-family:'Fraunces',serif;font-weight:400;line-height:1.08;letter-spacing:-.01em}
+
+        /* NAV */
+        nav{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;justify-content:space-between;align-items:center;
+            padding:1.3rem clamp(1.2rem,5vw,4.5rem);transition:.4s;background:rgba(255,255,255,0)}
+        nav.scrolled{box-shadow:0 1px 0 var(--line);padding:.95rem clamp(1.2rem,5vw,4.5rem)}
+        nav.scrolled::before{content:'';position:absolute;inset:0;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);z-index:-1}
+        .logo{display:flex;align-items:center;gap:.7rem;text-decoration:none;color:var(--ink)}
+        .logo .mark{width:38px;height:38px;flex:none}
+        .logo .name{font-family:'Fraunces',serif;font-size:1.5rem;line-height:1}
+        .logo .name small{display:block;font-family:'Manrope';font-size:.6rem;letter-spacing:.32em;text-transform:uppercase;color:var(--mist);margin-top:2px}
+        .nav-links{display:flex;gap:2.4rem;list-style:none;align-items:center}
+        .nav-links a{color:var(--slate);text-decoration:none;font-size:.9rem;font-weight:500;position:relative}
+        .nav-links a::after{content:"";position:absolute;left:0;bottom:-5px;width:0;height:1.5px;background:var(--accent);transition:.3s}
+        .nav-links a:hover::after{width:100%}
+        .nav-cta{background:var(--ink);color:#fff!important;padding:.7rem 1.4rem;border-radius:30px;font-size:.85rem;transition:.3s}
+        .nav-cta:hover{background:var(--accent)}
+        .nav-cta::after{display:none}
+        .burger{display:none;flex-direction:column;gap:5px;background:none;border:none;cursor:pointer;z-index:102}
+        .burger span{width:25px;height:2px;background:var(--ink);transition:.3s;transform-origin:center}
+        .burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+        .burger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+        .burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+        .nav-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:99;opacity:0;transition:.4s}
+        .nav-overlay.open{opacity:1}
+
+        /* HERO */
+        header{min-height:100vh;display:grid;grid-template-columns:1.05fr .95fr;align-items:center;gap:3rem;
+            padding:7rem clamp(1.2rem,5vw,4.5rem) 4rem;position:relative;overflow:hidden;
+            background:radial-gradient(ellipse at 90% 10%,var(--pale) 0%,transparent 50%),linear-gradient(180deg,#fff,var(--pale-2))}
+        .hero-text{position:relative;z-index:2}
+        .badge{display:inline-flex;align-items:center;gap:.5rem;font-size:.8rem;letter-spacing:.04em;color:var(--accent);
+            background:var(--pale);padding:.5rem 1rem;border-radius:30px;margin-bottom:1.6rem;opacity:0;animation:fadeUp .7s .1s forwards}
+        .badge::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 4px rgba(91,154,168,.2)}
+        h1{font-size:clamp(2.9rem,6vw,5rem);margin-bottom:1.5rem}
+        h1 .l{display:block;opacity:0;animation:fadeUp .8s forwards}
+        h1 .l:nth-child(1){animation-delay:.15s}
+        h1 .l:nth-child(2){animation-delay:.28s}
+        h1 em{font-style:italic;color:var(--accent)}
+        .hero-text p{font-size:1.12rem;color:var(--slate);font-weight:300;max-width:430px;margin-bottom:2.2rem;opacity:0;animation:fadeUp .8s .42s forwards}
+        .hero-actions{display:flex;gap:1rem;flex-wrap:wrap;opacity:0;animation:fadeUp .8s .55s forwards}
+        .btn{font-family:'Manrope';font-size:.92rem;font-weight:600;padding:1rem 2rem;border-radius:36px;text-decoration:none;transition:.35s;cursor:pointer;border:none;display:inline-flex;align-items:center;gap:.5rem}
+        .btn-primary{background:var(--ink);color:#fff}
+        .btn-primary:hover{background:var(--accent);transform:translateY(-2px);box-shadow:0 14px 30px rgba(43,67,80,.2)}
+        .btn-ghost{background:transparent;color:var(--ink);border:1.5px solid var(--line)}
+        .btn-ghost:hover{border-color:var(--accent);color:var(--accent)}
+        .hero-trust{display:flex;gap:2.2rem;margin-top:3rem;opacity:0;animation:fadeUp .8s .7s forwards}
+        .hero-trust .t .n{font-family:'Fraunces',serif;font-size:1.9rem;color:var(--ink)}
+        .hero-trust .t .c{font-size:.78rem;color:var(--mist);text-transform:uppercase;letter-spacing:.1em}
+
+        .hero-visual{position:relative;z-index:1;height:78vh;min-height:480px;opacity:0;animation:fadeUp 1s .35s forwards}
+        .hero-card{position:absolute;inset:0;border-radius:200px 200px 28px 28px;overflow:hidden;
+            background:linear-gradient(160deg,var(--accent),var(--ink-deep));box-shadow:0 30px 70px rgba(29,52,65,.25)}
+        .hero-card .tooth{position:absolute;font-family:'Fraunces',serif;font-size:24rem;color:rgba(255,255,255,.07);top:42%;left:50%;transform:translate(-50%,-50%)}
+        .hero-card .ring{position:absolute;border:1px solid rgba(255,255,255,.15);border-radius:50%}
+        .hero-card .ring.a{width:340px;height:340px;top:-80px;right:-120px}
+        .hero-card .ring.b{width:200px;height:200px;bottom:40px;left:-70px}
+        .float-pill{position:absolute;background:#fff;border-radius:18px;padding:1rem 1.3rem;box-shadow:0 18px 40px rgba(29,52,65,.18);display:flex;align-items:center;gap:.8rem;animation:bob 5s ease-in-out infinite}
+        .float-pill .ic{width:42px;height:42px;border-radius:12px;background:var(--pale);display:grid;place-items:center;color:var(--accent);flex:none}
+        .float-pill .tx b{display:block;font-size:.95rem;color:var(--ink)}
+        .float-pill .tx span{font-size:.78rem;color:var(--mist)}
+        .fp1{top:8%;left:-7%}
+        .fp2{bottom:12%;right:-8%;animation-delay:1.5s}
+        @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+
+        @keyframes fadeUp{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:translateY(0)}}
+
+        /* SECTION shell */
+        section{padding:clamp(4rem,8vw,7.5rem) clamp(1.2rem,5vw,4.5rem)}
+        .eyebrow{font-size:.8rem;letter-spacing:.22em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:.9rem}
+        .sec-h{font-size:clamp(2.2rem,4.5vw,3.4rem);margin-bottom:1rem}
+        .sec-head{max-width:620px;margin-bottom:3.5rem}
+        .sec-head.center{margin-inline:auto;text-align:center}
+        .sec-head p{color:var(--slate);font-weight:300;font-size:1.05rem}
+
+        /* SERVICES */
+        .services{background:var(--pale-2)}
+        .srv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.4rem}
+        .srv-card{background:#fff;border-radius:22px;padding:2.3rem;border:1px solid var(--line);transition:.4s;position:relative;overflow:hidden}
+        .srv-card:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(29,52,65,.1);border-color:transparent}
+        .srv-card .ic{width:56px;height:56px;border-radius:16px;background:var(--pale);display:grid;place-items:center;color:var(--accent);margin-bottom:1.4rem;transition:.4s}
+        .srv-card:hover .ic{background:var(--ink);color:#fff}
+        .srv-card h3{font-size:1.45rem;margin-bottom:.6rem}
+        .srv-card p{color:var(--slate);font-weight:300;font-size:.95rem;margin-bottom:1.2rem}
+        .srv-card .price{font-family:'Fraunces',serif;font-size:1.05rem;color:var(--ink);border-top:1px solid var(--line);padding-top:1rem}
+        .srv-card .price span{color:var(--mist);font-size:.85rem}
+
+        /* WHY */
+        .why{background:var(--ink-deep);color:#fff;border-radius:0}
+        .why .eyebrow{color:var(--accent-soft)}
+        .why .sec-h{color:#fff}
+        .why-wrap{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center}
+        .why-list{list-style:none}
+        .why-list li{display:flex;gap:1.2rem;padding:1.5rem 0;border-bottom:1px solid rgba(255,255,255,.1)}
+        .why-list li:last-child{border:none}
+        .why-list .n{font-family:'Fraunces',serif;font-size:1.6rem;color:var(--accent-soft);flex:none;width:48px}
+        .why-list h4{font-size:1.2rem;margin-bottom:.3rem;font-family:'Fraunces',serif;font-weight:400}
+        .why-list p{color:rgba(255,255,255,.65);font-weight:300;font-size:.95rem}
+        .why-photo{aspect-ratio:4/5;border-radius:24px;background:linear-gradient(160deg,var(--accent),var(--slate));position:relative;overflow:hidden;display:grid;place-items:center}
+        .why-photo .quote{font-family:'Fraunces',serif;font-style:italic;font-size:1.6rem;color:#fff;text-align:center;padding:2.5rem;line-height:1.4}
+        .why-photo .ring2{position:absolute;width:260px;height:260px;border:1px solid rgba(255,255,255,.2);border-radius:50%;bottom:-90px;right:-90px}
+
+        /* DOCTORS */
+        .docs-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.6rem}
+        .doc{border-radius:22px;overflow:hidden;border:1px solid var(--line);transition:.4s;background:#fff}
+        .doc:hover{transform:translateY(-6px);box-shadow:0 24px 50px rgba(29,52,65,.1)}
+        .doc .ph{aspect-ratio:1/1;background:linear-gradient(160deg,var(--pale),var(--accent-soft));display:grid;place-items:center;position:relative}
+        .doc .ph .init{font-family:'Fraunces',serif;font-size:4rem;color:var(--ink);opacity:.5}
+        .doc .info{padding:1.6rem}
+        .doc .info h3{font-size:1.3rem}
+        .doc .info .role{color:var(--accent);font-size:.88rem;font-weight:600;margin:.2rem 0 .6rem}
+        .doc .info p{color:var(--slate);font-weight:300;font-size:.9rem}
+
+        /* CTA / BOOKING */
+        .booking{background:var(--pale-2)}
+        .book-card{background:#fff;border-radius:28px;padding:clamp(2rem,4vw,3.5rem);border:1px solid var(--line);display:grid;grid-template-columns:1fr 1fr;gap:3rem;box-shadow:0 30px 70px rgba(29,52,65,.07)}
+        .book-info h2{font-size:clamp(2rem,4vw,3rem);margin-bottom:1rem}
+        .book-info p{color:var(--slate);font-weight:300;margin-bottom:2rem}
+        .contact-row{display:flex;align-items:center;gap:1rem;padding:1rem 0;border-bottom:1px solid var(--line)}
+        .contact-row:last-child{border:none}
+        .contact-row .ic{width:44px;height:44px;border-radius:12px;background:var(--pale);display:grid;place-items:center;color:var(--accent);flex:none}
+        .contact-row .k{font-size:.78rem;color:var(--mist);text-transform:uppercase;letter-spacing:.1em}
+        .contact-row .v{font-size:1.05rem;color:var(--ink);font-weight:500}
+        .field{margin-bottom:1.1rem}
+        .field label{display:block;font-size:.8rem;font-weight:600;color:var(--slate);margin-bottom:.45rem}
+        .field input,.field select{width:100%;padding:.9rem 1.1rem;border:1.5px solid var(--line);border-radius:12px;font-family:'Manrope';font-size:.95rem;color:var(--ink);background:#fff;transition:.3s}
+        .field input:focus,.field select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 4px rgba(91,154,168,.12)}
+        .field-row{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+        .book-form .btn-primary{width:100%;justify-content:center;margin-top:.5rem}
+        .book-wa{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:1.2rem;padding:1rem 0}
+        .wa-icon{width:88px;height:88px;border-radius:50%;background:rgba(37,211,102,.1);display:grid;place-items:center}
+        .wa-title{font-size:1.6rem;color:var(--ink);margin:0}
+        .wa-sub{color:var(--slate);font-weight:300;font-size:.95rem;max-width:320px;margin:0}
+        .wa-steps{display:flex;flex-direction:column;gap:.6rem;width:100%;max-width:300px}
+        .wa-step{display:flex;align-items:center;gap:.8rem;font-size:.9rem;color:var(--slate);font-weight:300}
+        .wa-step span{width:24px;height:24px;border-radius:50%;background:var(--pale);color:var(--accent);font-size:.75rem;font-weight:700;display:grid;place-items:center;flex:none}
+        .btn-wa{background:#25D366;color:#fff;font-size:.95rem;font-weight:600;padding:1rem 2rem;border-radius:36px;text-decoration:none;display:inline-flex;align-items:center;gap:.6rem;transition:.3s;width:100%;justify-content:center;max-width:320px}
+        .btn-wa:hover{background:#1ebe5d;transform:translateY(-2px);box-shadow:0 14px 30px rgba(37,211,102,.3)}
+        .wa-note{font-size:.8rem;color:var(--mist);margin:0}
+
+        /* FOOTER */
+        footer{background:var(--ink-deep);color:rgba(255,255,255,.7);padding:3.5rem clamp(1.2rem,5vw,4.5rem) 2rem}
+        .foot-top{display:flex;justify-content:space-between;flex-wrap:wrap;gap:2rem;padding-bottom:2.5rem;border-bottom:1px solid rgba(255,255,255,.1)}
+        footer .logo .name{color:#fff}
+        footer .logo .name small{color:var(--accent-soft)}
+        .foot-cols{display:flex;gap:4rem;flex-wrap:wrap}
+        .foot-col h5{color:#fff;font-family:'Manrope';font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;margin-bottom:1rem;font-weight:600}
+        .foot-col a{display:block;color:rgba(255,255,255,.6);text-decoration:none;font-size:.92rem;margin-bottom:.55rem;transition:.3s}
+        .foot-col a:hover{color:var(--accent-soft)}
+        .foot-bottom{padding-top:1.8rem;text-align:center;font-size:.85rem;color:rgba(255,255,255,.4)}
+
+        .reveal{opacity:0;transform:translateY(36px);transition:.9s cubic-bezier(.16,1,.3,1)}
+        .reveal.in{opacity:1;transform:translateY(0)}
+
+        @media(max-width:920px){
+            header{grid-template-columns:1fr;padding-top:6rem}
+            .hero-visual{height:50vh;min-height:360px;order:-1;display:none}
+            .why-wrap,.book-card{grid-template-columns:1fr}
+            .srv-grid,.docs-grid{grid-template-columns:1fr 1fr}
+            .nav-links{position:fixed;inset:0 0 0 35%;background:#fff;flex-direction:column;justify-content:center;padding:2rem;transform:translateX(100%);transition:.4s;box-shadow:-10px 0 40px rgba(0,0,0,.1);z-index:100}
+            .nav-overlay{display:block}
+            .nav-links.open{transform:translateX(0)}
+            .burger{display:flex}
+        }
+        @media(max-width:560px){.srv-grid,.docs-grid{grid-template-columns:1fr}.field-row{grid-template-columns:1fr}.hero-trust{gap:1.4rem}}
+    </style>
+</head>
+<body>
+
+<div class="nav-overlay" id="navOverlay"></div>
+<nav id="nav">
+    <a href="#top" class="logo">
+        <svg class="mark" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="9" fill="#2b4350"/><path d="M25 12c-3.5 0-5 2-5 4 0 4 5 3 5 7 0 2-1.5 4-5 4M15 28c3.5 0 5-2 5-4 0-4-5-3-5-7 0-2 1.5-4 5-4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+        <span class="name">Safo<small>Dental Clinic</small></span>
+    </a>
+    <ul class="nav-links" id="navLinks">
+        <li><a href="#services">Услуги</a></li>
+        <li><a href="#why">О клинике</a></li>
+        <li><a href="#doctors">Врачи</a></li>
+        <li><a href="#booking" class="nav-cta">Записаться</a></li>
+    </ul>
+    <button class="burger" id="burger"><span></span><span></span><span></span></button>
+</nav>
+
+<header id="top">
+    <div class="hero-text">
+        <span class="badge">Принимаем новых пациентов</span>
+        <h1><span class="l">Здоровая улыбка</span><span class="l">начинается <em>здесь</em></span></h1>
+        <p>Современная стоматология без боли и страха. Бережное лечение, честные цены и врачи, которым можно доверять.</p>
+        <div class="hero-actions">
+            <a href="#booking" class="btn btn-primary">Записаться на приём</a>
+            <a href="#services" class="btn btn-ghost">Наши услуги</a>
+        </div>
+        <div class="hero-trust">
+            <div class="t"><div class="n">15 000+</div><div class="c">пациентов</div></div>
+            <div class="t"><div class="n">12 лет</div><div class="c">опыта</div></div>
+            <div class="t"><div class="n">5★</div><div class="c">рейтинг</div></div>
+        </div>
+    </div>
+    <div class="hero-visual">
+        <div class="hero-card">
+            <div class="ring a"></div><div class="ring b"></div>
+            <div class="tooth">S</div>
+        </div>
+        <div class="float-pill fp1">
+            <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 6L9 17l-5-5"/></svg></div>
+            <div class="tx"><b>Безболезненно</b><span>современная анестезия</span></div>
+        </div>
+        <div class="float-pill fp2">
+            <div class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l2.4 7.4H22l-6 4.5 2.3 7.1-6.3-4.6-6.3 4.6L8 13.9 2 9.4h7.6z"/></svg></div>
+            <div class="tx"><b>Гарантия</b><span>на все работы</span></div>
+        </div>
+    </div>
+</header>
+
+<section class="services" id="services">
+    <div class="sec-head center reveal">
+        <div class="eyebrow">Что мы лечим</div>
+        <h2 class="sec-h">Полный спектр услуг</h2>
+        <p>От профилактики до сложной имплантации — всё в одной клинике, на современном оборудовании.</p>
+    </div>
+    <div class="srv-grid">
+        <div class="srv-card reveal">
+            <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5.5c-2-2-6-2-6 2.5 0 5 4 4 4 10 0 1.5 2 1.5 2 0 0-6 4-5 4-10 0-4.5-4-4.5-6-2.5z"/></svg></div>
+            <h3>Терапия</h3>
+            <p>Лечение кариеса, пульпита и реставрация зубов с эстетичными пломбами.</p>
+            <div class="price">от 8 000 ₸ <span>/ зуб</span></div>
+        </div>
+        <div class="srv-card reveal">
+            <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 3v6M15 3v6M6 9h12l-1 9a2 2 0 01-2 2H9a2 2 0 01-2-2z"/></svg></div>
+            <h3>Имплантация</h3>
+            <p>Восстановление зубов имплантами премиальных систем с пожизненной гарантией.</p>
+            <div class="price">от 120 000 ₸ <span>/ имплант</span></div>
+        </div>
+        <div class="srv-card reveal">
+            <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 14s1.5 2 4 2 4-2 4-2M9 9h.01M15 9h.01"/></svg></div>
+            <h3>Отбеливание</h3>
+            <p>Безопасное осветление эмали на несколько тонов за один визит.</p>
+            <div class="price">от 35 000 ₸ <span>/ процедура</span></div>
+        </div>
+        <div class="srv-card reveal">
+            <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M5 8c0-2 3-3 7-3s7 1 7 3M5 8c0 6 2 13 7 13s7-7 7-13"/></svg></div>
+            <h3>Ортодонтия</h3>
+            <p>Исправление прикуса брекетами и прозрачными элайнерами для взрослых и детей.</p>
+            <div class="price">от 180 000 ₸ <span>/ курс</span></div>
+        </div>
+        <div class="srv-card reveal">
+            <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12a8 8 0 0116 0M8 12a4 4 0 018 0M12 12v8"/></svg></div>
+            <h3>Гигиена</h3>
+            <p>Профессиональная чистка, снятие налёта и камня, фторирование.</p>
+            <div class="price">от 15 000 ₸ <span>/ визит</span></div>
+        </div>
+        <div class="srv-card reveal">
+            <div class="ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 9h.01M8.5 14c.8 1 2 1.5 3.5 1.5s2.7-.5 3.5-1.5"/></svg></div>
+            <h3>Детская стоматология</h3>
+            <p>Бережный приём для маленьких пациентов в дружелюбной атмосфере.</p>
+            <div class="price">от 6 000 ₸ <span>/ приём</span></div>
+        </div>
+    </div>
+</section>
+
+<section class="why" id="why">
+    <div class="why-wrap">
+        <div class="reveal">
+            <div class="eyebrow">Почему Safo</div>
+            <h2 class="sec-h">Клиника, в которую<br>хочется возвращаться</h2>
+            <ul class="why-list">
+                <li><span class="n">01</span><div><h4>Без боли и стресса</h4><p>Современные методы анестезии и седации делают лечение максимально комфортным.</p></div></li>
+                <li><span class="n">02</span><div><h4>Честные цены</h4><p>Прозрачная смета до начала лечения. Никаких скрытых доплат.</p></div></li>
+                <li><span class="n">03</span><div><h4>Цифровая диагностика</h4><p>3D-томограф и интраоральный сканер для точного плана лечения.</p></div></li>
+                <li><span class="n">04</span><div><h4>Гарантия на работы</h4><p>Мы уверены в результате и подтверждаем это документально.</p></div></li>
+            </ul>
+        </div>
+        <div class="why-photo reveal">
+            <div class="ring2"></div>
+            <div class="quote">«Мы относимся к каждой улыбке так, будто она наша собственная»</div>
+        </div>
+    </div>
+</section>
+
+<section class="doctors" id="doctors">
+    <div class="sec-head center reveal">
+        <div class="eyebrow">Наша команда</div>
+        <h2 class="sec-h">Врачи, которым доверяют</h2>
+        <p>Опытные специалисты с профильным образованием и регулярным повышением квалификации.</p>
+    </div>
+    <div class="docs-grid">
+        <div class="doc reveal"><div class="ph"><span class="init">АС</span></div><div class="info"><h3>Алина Сафарова</h3><div class="role">Главный врач · Имплантолог</div><p>12 лет практики. Более 2000 успешных имплантаций.</p></div></div>
+        <div class="doc reveal"><div class="ph"><span class="init">ДК</span></div><div class="info"><h3>Данияр Касымов</h3><div class="role">Ортодонт</div><p>Специалист по элайнерам и сложным случаям прикуса.</p></div></div>
+        <div class="doc reveal"><div class="ph"><span class="init">МН</span></div><div class="info"><h3>Мадина Нурлан</h3><div class="role">Терапевт · Гигиенист</div><p>Бережное лечение и эстетическая реставрация.</p></div></div>
+    </div>
+</section>
+
+<section class="booking" id="booking">
+    <div class="book-card reveal">
+        <div class="book-info">
+            <div class="eyebrow">Запись на приём</div>
+            <h2>Запишитесь<br>на консультацию</h2>
+            <p>Напишите нам в WhatsApp — администратор ответит в течение нескольких минут и подберёт удобное время.</p>
+            <div class="contact-row"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3 19.5 19.5 0 01-6-6 19.8 19.8 0 01-3-8.6A2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.4 1.8.7 2.7a2 2 0 01-.5 2.1L8.1 9.9a16 16 0 006 6l1.4-1.2a2 2 0 012.1-.4c.9.3 1.8.6 2.7.7a2 2 0 011.7 2z"/></svg></div><div><div class="k">Телефон</div><div class="v">+7 (700) 100-50-50</div></div></div>
+            <div class="contact-row"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 6-9 12-9 12s-9-6-9-12a9 9 0 0118 0z"/><circle cx="12" cy="10" r="3"/></svg></div><div><div class="k">Адрес</div><div class="v">Астана, Чингиз Айтматов 60</div></div></div>
+            <div class="contact-row"><div class="ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div><div><div class="k">Часы работы</div><div class="v">Ежедневно 09:00 — 21:00</div></div></div>
+        </div>
+        <div class="book-wa">
+            <div class="wa-icon">
+                <svg width="48" height="48" viewBox="0 0 48 48" fill="none"><circle cx="24" cy="24" r="24" fill="#25D366"/><path d="M34.5 13.5A14.4 14.4 0 0024 9C16.27 9 10 15.27 10 23c0 2.53.66 5 1.92 7.17L10 39l9.07-1.88A14.38 14.38 0 0024 38.4c7.73 0 14-6.27 14-14.4 0-3.85-1.5-7.47-3.5-10.5zm-10.5 22.1c-2.14 0-4.24-.58-6.06-1.67l-.44-.26-4.53.94.97-4.42-.28-.45A11.88 11.88 0 0111.6 23c0-6.84 5.56-12.4 12.4-12.4 3.31 0 6.42 1.29 8.76 3.63a12.32 12.32 0 013.63 8.77c0 6.84-5.56 12.4-12.4 12.4zm6.8-9.28c-.37-.19-2.2-1.09-2.55-1.21-.34-.12-.59-.19-.84.19-.25.37-.97 1.21-1.18 1.46-.22.25-.44.28-.81.09-.37-.19-1.58-.58-3-1.86-1.11-.99-1.86-2.22-2.08-2.59-.22-.37-.02-.57.16-.75.17-.17.37-.44.56-.66.19-.22.25-.37.37-.62.12-.25.06-.47-.03-.66-.09-.19-.84-2.03-1.15-2.78-.3-.72-.62-.62-.84-.63h-.72c-.25 0-.66.09-1 .47-.34.37-1.31 1.28-1.31 3.12s1.34 3.62 1.53 3.87c.19.25 2.63 4.02 6.38 5.63.89.38 1.59.61 2.13.78.9.28 1.71.24 2.36.15.72-.11 2.2-.9 2.51-1.77.31-.87.31-1.62.22-1.77-.09-.16-.34-.25-.71-.44z" fill="#fff"/></svg>
+            </div>
+            <p class="wa-title">Напишите нам напрямую</p>
+            <p class="wa-sub">Администратор ответит в течение нескольких минут и подберёт удобное время для вас</p>
+            <div class="wa-steps">
+                <div class="wa-step"><span>1</span>Нажмите кнопку ниже</div>
+                <div class="wa-step"><span>2</span>Напишите удобное время и услугу</div>
+                <div class="wa-step"><span>3</span>Мы подтвердим запись</div>
+            </div>
+            <a href="https://wa.me/77475604950?text=Здравствуйте,%20хочу%20записаться%20на%20приём" target="_blank" rel="noopener" class="btn btn-wa">
+                <svg width="22" height="22" viewBox="0 0 48 48" fill="none"><path d="M34.5 13.5A14.4 14.4 0 0024 9C16.27 9 10 15.27 10 23c0 2.53.66 5 1.92 7.17L10 39l9.07-1.88A14.38 14.38 0 0024 38.4c7.73 0 14-6.27 14-14.4 0-3.85-1.5-7.47-3.5-10.5zm-10.5 22.1c-2.14 0-4.24-.58-6.06-1.67l-.44-.26-4.53.94.97-4.42-.28-.45A11.88 11.88 0 0111.6 23c0-6.84 5.56-12.4 12.4-12.4 3.31 0 6.42 1.29 8.76 3.63a12.32 12.32 0 013.63 8.77c0 6.84-5.56 12.4-12.4 12.4zm6.8-9.28c-.37-.19-2.2-1.09-2.55-1.21-.34-.12-.59-.19-.84.19-.25.37-.97 1.21-1.18 1.46-.22.25-.44.28-.81.09-.37-.19-1.58-.58-3-1.86-1.11-.99-1.86-2.22-2.08-2.59-.22-.37-.02-.57.16-.75.17-.17.37-.44.56-.66.19-.22.25-.37.37-.62.12-.25.06-.47-.03-.66-.09-.19-.84-2.03-1.15-2.78-.3-.72-.62-.62-.84-.63h-.72c-.25 0-.66.09-1 .47-.34.37-1.31 1.28-1.31 3.12s1.34 3.62 1.53 3.87c.19.25 2.63 4.02 6.38 5.63.89.38 1.59.61 2.13.78.9.28 1.71.24 2.36.15.72-.11 2.2-.9 2.51-1.77.31-.87.31-1.62.22-1.77-.09-.16-.34-.25-.71-.44z" fill="currentColor"/></svg>
+                Записаться через WhatsApp
+            </a>
+            <p class="wa-note">Бесплатная первичная консультация</p>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="foot-top">
+        <div>
+            <a href="#top" class="logo">
+                <svg class="mark" viewBox="0 0 40 40" fill="none"><rect width="40" height="40" rx="9" fill="#5b9aa8"/><path d="M25 12c-3.5 0-5 2-5 4 0 4 5 3 5 7 0 2-1.5 4-5 4M15 28c3.5 0 5-2 5-4 0-4-5-3-5-7 0-2 1.5-4 5-4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>
+                <span class="name">Safo<small>Dental Clinic</small></span>
+            </a>
+            <p style="max-width:280px;margin-top:1rem;font-weight:300;font-size:.92rem">Современная стоматология, где о вашей улыбке заботятся как о своей.</p>
+        </div>
+        <div class="foot-cols">
+            <div class="foot-col"><h5>Клиника</h5><a href="#services">Услуги</a><a href="#why">О нас</a><a href="#doctors">Врачи</a><a href="#booking">Запись</a></div>
+            <div class="foot-col"><h5>Контакты</h5><a href="tel:+77001005050">+7 (700) 100-50-50</a><a href="#">Астана, Чингиз Айтматов 60</a><a href="#">09:00 — 19:00</a></div>
+            <div class="foot-col">
+                <h5>Соцсети</h5>
+                <a href="https://www.instagram.com/safo_dental_clinic">Instagram</a>
+                <a href="https://t.me/+77073834308">Telegram</a>
+                <a href="https://2gis.kz/astana/search/%D1%81%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%BE%D0%BB%D0%BE%D0%B3%D0%B8%D1%8F/firm/70000001067824870?m=71.373925%2C51.159901%2F18">2GIS</a></div>
+<!--                <a href="https://wa.me/77475604950?text=Здравствуйте,%20хочу%20записаться%20на%20приём">Whatsapp</a></div>-->
+        </div>
+    </div>
+    <div class="foot-bottom">© 2026 Safo Dental Clinic · Все права защищены · Лицензия №00-0000</div>
+</footer>
+
+<script>
+    const nav=document.getElementById('nav');
+    addEventListener('scroll',()=>nav.classList.toggle('scrolled',scrollY>40));
+
+    const burger=document.getElementById('burger'),links=document.getElementById('navLinks'),overlay=document.getElementById('navOverlay');
+    function openMenu(){links.classList.add('open');burger.classList.add('open');overlay.classList.add('open');document.body.style.overflow='hidden'}
+    function closeMenu(){links.classList.remove('open');burger.classList.remove('open');overlay.classList.remove('open');document.body.style.overflow=''}
+    burger.onclick=()=>links.classList.contains('open')?closeMenu():openMenu();
+    overlay.onclick=closeMenu;
+    links.querySelectorAll('a').forEach(a=>a.onclick=closeMenu);
+
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+</script>
+</body>
+</html>
